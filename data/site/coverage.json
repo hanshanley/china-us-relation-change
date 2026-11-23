@@ -157,7 +157,7 @@
     "first_year": 2000,
     "last_year": 2025,
     "measure": "visitors",
-    "observations": 374,
+    "observations": 402,
     "origin": "CHN",
     "reason": "",
     "source_ids": [
@@ -713,7 +713,7 @@
     "first_year": 2000,
     "last_year": 2025,
     "measure": "visitors",
-    "observations": 374,
+    "observations": 402,
     "origin": "HKG",
     "reason": "",
     "source_ids": [
@@ -1281,7 +1281,7 @@
     "first_year": 2000,
     "last_year": 2025,
     "measure": "visitors",
-    "observations": 374,
+    "observations": 402,
     "origin": "MAC",
     "reason": "",
     "source_ids": [
@@ -1766,7 +1766,7 @@
     "first_year": 2000,
     "last_year": 2025,
     "measure": "visitors",
-    "observations": 374,
+    "observations": 402,
     "origin": "TWN",
     "reason": "",
     "source_ids": [
