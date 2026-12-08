@@ -1,11 +1,11 @@
 {
   "bea": {
-    "last_recorded_check": "2026-10-21T15:37:28+00:00",
-    "last_successful_retrieval": "2026-10-21T15:37:28+00:00",
-    "notes": "Annual 2000/2001 use the December 5, 2024 geographic workbook with its own provenance; the current workbook repeats the 2000 label and omits 2001. Later years use the current release.",
-    "observations": 636,
+    "last_recorded_check": "2026-12-08T22:42:17+00:00",
+    "last_successful_retrieval": "2026-12-08T22:42:17+00:00",
+    "notes": "",
+    "observations": 960,
     "status": "available",
-    "vintage": "Last updated September 3, 2026"
+    "vintage": "Last updated December 8, 2026"
   },
   "bea_expanded": {
     "last_recorded_check": "2026-10-24T02:34:20+00:00",
