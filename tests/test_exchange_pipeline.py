@@ -4,6 +4,7 @@ import pytest
 
 from us_china_exchange.model import observation
 from us_china_exchange.pipeline import SourceUnavailable, refresh
+from us_china_exchange.sources import TAIWAN, taiwan
 
 
 class FakeClient:
@@ -123,6 +124,50 @@ def test_outage_retains_data_and_recovery_updates_health(tmp_path):
     assert json.loads((tmp_path / "data/site/sources.json").read_text())["sample"]["status"] == "degraded"
     refresh(tmp_path, {"sample": adapter()}, FakeClient())
     assert json.loads((tmp_path / "data/site/sources.json").read_text())["sample"]["status"] == "available"
+
+
+def test_taiwan_rejected_access_retains_history_and_recovers(tmp_path):
+    class TaiwanClient(FakeClient):
+        content = "年別,細分,合計,觀光\n2020,美國 USA,82872,26634\n".encode("utf-8-sig")
+
+        def get(self, url):
+            assert url == TAIWAN
+            return self.content, {"url": url, "sha256": "a" * 64, "retrieved_at": self.now}
+
+    client = TaiwanClient()
+    refresh(tmp_path, {"taiwan_tourism": taiwan}, client)
+    output = tmp_path / "data/site"
+    before = (output / "observations.json").read_bytes()
+    prior = json.loads((output / "sources.json").read_text())["taiwan_tourism"]
+    valid_csv = client.content
+    client.now = "2026-12-19T16:00:00+00:00"
+    client.content = b"<html><title>Request Rejected</title><body>Support ID: 123</body></html>"
+    report = refresh(tmp_path, {"taiwan_tourism": taiwan}, client)
+    assert (output / "observations.json").read_bytes() == before
+    manifest = json.loads((output / "sources.json").read_text())["taiwan_tourism"]
+    assert manifest["status"] == report["sources"]["taiwan_tourism"]["status"] == "degraded"
+    assert "access rejected" in manifest["error"]
+    assert manifest["last_successful_retrieval"] == prior["last_successful_retrieval"]
+    assert manifest["vintage"] == prior["vintage"]
+    assert manifest["observations"] == 2
+    client.content = client.content.replace(b"123", b"456")
+    assert not refresh(tmp_path, {"taiwan_tourism": taiwan}, client)["publication_changed"]
+    client.content = valid_csv
+    refresh(tmp_path, {"taiwan_tourism": taiwan}, client)
+    assert (output / "observations.json").read_bytes() == before
+    assert json.loads((output / "sources.json").read_text())["taiwan_tourism"]["status"] == "available"
+
+
+@pytest.mark.parametrize("content", [b"year,country\n2020,USA\n", b"<html><title>New data portal</title></html>"])
+def test_taiwan_unrecognized_layout_still_blocks_publication(tmp_path, content):
+    class TaiwanClient(FakeClient):
+        def get(self, url):
+            return content, {"url": url, "sha256": "a" * 64, "retrieved_at": self.now}
+
+    with pytest.raises(ValueError, match="Taiwan CSV column layout changed"):
+        refresh(tmp_path, {"taiwan_tourism": taiwan}, TaiwanClient())
+    assert not (tmp_path / "data/site/observations.json").exists()
+    assert json.loads((tmp_path / "data/local/exchange/check.json").read_text())["publication_blocked"]
 
 
 def test_malformed_candidate_does_not_publish(tmp_path):

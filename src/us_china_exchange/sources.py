@@ -428,6 +428,12 @@ def parse_taiwan(content):
 
 def taiwan(client):
     content, asset = client.get(TAIWAN)
+    if content.lstrip().lower().startswith((b"<html", b"<!doctype html")):
+        page = BeautifulSoup(content, "html.parser")
+        if page.title and page.title.get_text(strip=True) == "Request Rejected":
+            from .pipeline import SourceUnavailable
+
+            raise SourceUnavailable("Taiwan tourism CSV access rejected by the source")
     rows = parse_taiwan(content)
     vintage = "Official annual CSV through " + str(max(r["year"] for r in rows))
     return attach(rows, asset, vintage), vintage, "Public open-data CSV; scope differs from NTTO overnight trips."
