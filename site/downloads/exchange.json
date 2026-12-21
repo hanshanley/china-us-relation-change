@@ -80138,12 +80138,11 @@
       "vintage": "NTTO SIAT public monitor, 6 October 2026; historical reports and original 2021 China profile; through 2026 Q2"
     },
     "taiwan_tourism": {
-      "error": "Taiwan tourism CSV access rejected by the source",
-      "last_recorded_check": "2026-12-19T16:31:37+00:00",
+      "last_recorded_check": "2026-12-21T20:31:39+00:00",
       "last_successful_retrieval": "2026-10-21T14:43:03+00:00",
       "notes": "Public open-data CSV; scope differs from NTTO overnight trips.",
       "observations": 28,
-      "status": "degraded",
+      "status": "available",
       "vintage": "Official annual CSV through 2025"
     },
     "uis": {
